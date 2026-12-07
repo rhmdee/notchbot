@@ -1,0 +1,10 @@
+{
+  "name": "mcp-notch-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency MCP stdio bridge to update NotchBot robot eyes and status",
+  "bin": {
+    "mcp-notch-bridge": "./index.mjs"
+  }
+}
