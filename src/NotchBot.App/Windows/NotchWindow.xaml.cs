@@ -245,13 +245,14 @@ public partial class NotchWindow : Window
             SaveQuickNotes();
         }
 
-        var pollInterval = (_mode == NotchViewMode.Expanded && _activeTab == "System") ? 1.0 : 8.0;
+        var pollInterval = (_mode == NotchViewMode.Expanded) ? 1.0 : 8.0;
         if ((now - _lastTelemetryPoll).TotalSeconds >= pollInterval)
         {
             var elapsed = Math.Min(10.0, (now - _lastTelemetryPoll).TotalSeconds);
             _lastTelemetryPoll = now;
 
             TrayClockText.Text = DateTime.Now.ToString("HH:mm");
+            if (_mode == NotchViewMode.Expanded) RefreshVolumeIcon();
             if (_agentStore.ExpireStale(DateTimeOffset.UtcNow))
             {
                 RefreshAgentUi();
@@ -299,6 +300,7 @@ public partial class NotchWindow : Window
             case NotchViewMode.Expanded:
                 _bodyW.Target = 600; _bodyH.Target = 236;
                 TrayClockText.Text = DateTime.Now.ToString("HH:mm");
+                RefreshVolumeIcon();
                 break;
             case NotchViewMode.CommandPalette:
                 _bodyW.Target = 600; _bodyH.Target = 248;
@@ -577,6 +579,16 @@ public partial class NotchWindow : Window
         }
     }
 
+    private static readonly Geometry VolumeOnGeo = Geometry.Parse("M2,6 H5 L8.5,3 V13 L5,10 H2 Z M11,5.5 Q13,8 11,10.5 M12.8,3.8 Q15.5,8 12.8,12.2");
+    private static readonly Geometry VolumeMutedGeo = Geometry.Parse("M2,6 H5 L8.5,3 V13 L5,10 H2 Z M11,5.5 L14.5,10.5 M14.5,5.5 L11,10.5");
+
+    private void RefreshVolumeIcon()
+    {
+        bool muted = Win32Interop.IsMasterVolumeMuted();
+        TrayVolumeIcon.Data = muted ? VolumeMutedGeo : VolumeOnGeo;
+        TrayVolumeIcon.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString(muted ? "#FB7185" : "#94A3B8"));
+    }
+
     private void OnPinClick(object sender, RoutedEventArgs e)
     {
         _isPinned = !_isPinned;
@@ -584,7 +596,7 @@ public partial class NotchWindow : Window
     }
     private void OnSettingsClick(object sender, RoutedEventArgs e) => OpenSettingsWindow();
     private void OnQuickSettingsClick(object sender, RoutedEventArgs e) => Win32Interop.OpenQuickSettings();
-    private void OnMuteClick(object sender, RoutedEventArgs e) => Win32Interop.ToggleMute();
+    private void OnCalendarClick(object sender, RoutedEventArgs e) => Win32Interop.OpenCalendarFlyout();
 
     private void OpenSettingsWindow()
     {

@@ -281,6 +281,68 @@ public static class Win32Interop
         keybd_event(VK_LWIN, 0, 2, UIntPtr.Zero);
     }
 
+    public static void OpenCalendarFlyout()
+    {
+        const byte VK_LWIN = 0x5B;
+        const byte VK_N = 0x4E;
+        keybd_event(VK_LWIN, 0, 0, UIntPtr.Zero);
+        keybd_event(VK_N, 0, 0, UIntPtr.Zero);
+        keybd_event(VK_N, 0, 2, UIntPtr.Zero);
+        keybd_event(VK_LWIN, 0, 2, UIntPtr.Zero);
+    }
+
+    public static bool IsMasterVolumeMuted()
+    {
+        IMMDeviceEnumerator? enumerator = null;
+        IMMDevice? device = null;
+        IAudioEndpointVolume? endpoint = null;
+        try
+        {
+            var type = Type.GetTypeFromCLSID(new Guid("BCDE0395-E52F-467C-8E3D-C4579291692E"));
+            if (type is null) return false;
+            enumerator = (IMMDeviceEnumerator?)Activator.CreateInstance(type);
+            if (enumerator is null) return false;
+            enumerator.GetDefaultAudioEndpoint(0, 1, out device); // eRender, eMultimedia
+            var iid = typeof(IAudioEndpointVolume).GUID;
+            device.Activate(ref iid, 23, IntPtr.Zero, out var obj);
+            endpoint = (IAudioEndpointVolume)obj;
+            endpoint.GetMute(out bool muted);
+            return muted;
+        }
+        catch
+        {
+            return false;
+        }
+        finally
+        {
+            if (endpoint is not null) Marshal.ReleaseComObject(endpoint);
+            if (device is not null) Marshal.ReleaseComObject(device);
+            if (enumerator is not null) Marshal.ReleaseComObject(enumerator);
+        }
+    }
+
+    [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IMMDeviceEnumerator
+    {
+        int NotImpl1();
+        [PreserveSig] int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice ppDevice);
+    }
+
+    [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IMMDevice
+    {
+        [PreserveSig] int Activate(ref Guid iid, int dwClsCtx, IntPtr pActivationParams, [MarshalAs(UnmanagedType.IUnknown)] out object ppInterface);
+    }
+
+    [ComImport, Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IAudioEndpointVolume
+    {
+        int NotImpl1(); int NotImpl2(); int NotImpl3(); int NotImpl4();
+        int NotImpl5(); int NotImpl6(); int NotImpl7(); int NotImpl8();
+        int NotImpl9(); int NotImpl10(); int NotImpl11(); int NotImpl12();
+        [PreserveSig] int GetMute([MarshalAs(UnmanagedType.Bool)] out bool pbMute);
+    }
+
     public static void SleepComputer() => SetSuspendState(false, false, false);
 
     public static void SetRunAtStartup(bool enable)
