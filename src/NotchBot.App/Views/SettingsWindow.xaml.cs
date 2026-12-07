@@ -18,6 +18,7 @@ public partial class SettingsWindow : Window
             RunAtStartup = current.RunAtStartup,
             EnableCursorFollow = current.EnableCursorFollow,
             EnableHighLoadDizzy = current.EnableHighLoadDizzy,
+            ShowIdleClockAndBattery = current.ShowIdleClockAndBattery,
             CliPromptCommand = current.CliPromptCommand,
             AccentColorHex = current.AccentColorHex
         };
@@ -32,6 +33,7 @@ public partial class SettingsWindow : Window
         StartupCheck.IsChecked = current.RunAtStartup;
         CursorFollowCheck.IsChecked = current.EnableCursorFollow;
         HighLoadCheck.IsChecked = current.EnableHighLoadDizzy;
+        IdleStatusCheck.IsChecked = current.ShowIdleClockAndBattery;
     }
 
     private void OnCancelClick(object sender, RoutedEventArgs e)
@@ -51,6 +53,7 @@ public partial class SettingsWindow : Window
         UpdatedConfig.RunAtStartup = StartupCheck.IsChecked == true;
         UpdatedConfig.EnableCursorFollow = CursorFollowCheck.IsChecked == true;
         UpdatedConfig.EnableHighLoadDizzy = HighLoadCheck.IsChecked == true;
+        UpdatedConfig.ShowIdleClockAndBattery = IdleStatusCheck.IsChecked == true;
 
         DialogResult = true;
         Close();

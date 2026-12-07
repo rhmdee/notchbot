@@ -33,17 +33,26 @@
                 </Path.Effect>
             </Path>
 
-            <!-- IDLE COMPACT LAYER -->
-            <Grid x:Name="IdleLayer" Width="176" Height="32" HorizontalAlignment="Center" VerticalAlignment="Top" Visibility="Visible">
+            <!-- IDLE COMPACT LAYER (3-Zone Symmetric: Left Clock/Timer | Center Eyes | Right Eq + Battery) -->
+            <Grid x:Name="IdleLayer" Width="220" Height="32" HorizontalAlignment="Center" VerticalAlignment="Top" Visibility="Visible">
+                <!-- Left: Ambient Clock (or green Timer countdown when active) -->
+                <TextBlock x:Name="IdleClockText" Text="00:00" Foreground="#94A3B8" FontSize="10.5" FontWeight="Medium"
+                           HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0"/>
+
+                <!-- Dead Center: Robot Eyes -->
                 <rendering:RobotEyesCanvas x:Name="IdleEyes" Width="56" Height="24" EyeScale="0.92"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                <TextBlock x:Name="IdleTimerText" Text="" Foreground="#34D399" FontSize="10" FontWeight="SemiBold"
-                           HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0" Visibility="Collapsed"/>
-                <StackPanel x:Name="IdleMusicEq" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right"
-                            Margin="0,0,14,0" Visibility="Collapsed">
-                    <Border Width="2.5" Height="6" CornerRadius="1" Background="#A78BFA" Margin="0,0,2,0" VerticalAlignment="Bottom"/>
-                    <Border Width="2.5" Height="11" CornerRadius="1" Background="#A78BFA" Margin="0,0,2,0" VerticalAlignment="Bottom"/>
-                    <Border Width="2.5" Height="8" CornerRadius="1" Background="#A78BFA" VerticalAlignment="Bottom"/>
+
+                <!-- Right: Mini Equalizer (when playing) + Ambient Battery -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <StackPanel x:Name="IdleMusicEq" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,7,0" Visibility="Collapsed">
+                        <Border Width="2" Height="5" CornerRadius="1" Background="#A78BFA" Margin="0,0,1.5,0" VerticalAlignment="Bottom"/>
+                        <Border Width="2" Height="10" CornerRadius="1" Background="#A78BFA" Margin="0,0,1.5,0" VerticalAlignment="Bottom"/>
+                        <Border Width="2" Height="7" CornerRadius="1" Background="#A78BFA" VerticalAlignment="Bottom"/>
+                    </StackPanel>
+                    <Border x:Name="IdleBatteryBorder" Width="15" Height="9" CornerRadius="2" BorderBrush="#64748B" BorderThickness="1.15" Padding="1.5" VerticalAlignment="Center">
+                        <Border x:Name="IdleBatteryFill" Background="#34D399" CornerRadius="1" HorizontalAlignment="Left" Width="9"/>
+                    </Border>
                 </StackPanel>
             </Grid>
 

@@ -32,7 +32,7 @@ public partial class NotchWindow : Window
     private readonly CliPromptRunner _promptRunner;
     private IReadOnlyList<AppShortcut> _startMenuApps = Array.Empty<AppShortcut>();
 
-    private readonly SpringValue _bodyW = new(176, stiffness: 300, damping: 26);
+    private readonly SpringValue _bodyW = new(220, stiffness: 300, damping: 26);
     private readonly SpringValue _bodyH = new(32, stiffness: 300, damping: 26);
 
     private NotchViewMode _mode = NotchViewMode.IdleCompact;
@@ -113,7 +113,12 @@ public partial class NotchWindow : Window
         PositionOnMonitor(_currentMonitor);
         LoadQuickNotes();
         UpdateTabHighlight();
-        UpdateSilhouettePath(176, 32, 11, 15);
+        ApplyIdleStatusPreference();
+        RefreshTelemetryUi(_telemetry.Sample());
+        UpdateIdleClockText();
+        var idleW = _config.ShowIdleClockAndBattery ? 220 : 176;
+        _bodyW.Snap(idleW);
+        UpdateSilhouettePath(idleW, 32, 11, 15);
 
         _ = Task.Run(() => _startMenuApps = StartMenuIndexer.Scan());
         await _media.InitializeAsync();
@@ -208,7 +213,7 @@ public partial class NotchWindow : Window
         double cy = (Top + 18.0) * dpi.DpiScaleY;
         double dx = (pt.X - cx) / dpi.DpiScaleX;
         double dy = (pt.Y - cy) / dpi.DpiScaleY;
-        bool insideIdlePill = Math.Abs(dx) <= 95 && dy >= -18 && dy <= 24;
+        bool insideIdlePill = Math.Abs(dx) <= (_config.ShowIdleClockAndBattery ? 118 : 95) && dy >= -18 && dy <= 24;
 
         _eyeSm.UpdateCursor(dx, dy, insideIdlePill, 0.033);
         if (_mode == NotchViewMode.IdleCompact && _eyeSm.ShouldDwellExpand)
@@ -252,6 +257,7 @@ public partial class NotchWindow : Window
             _lastTelemetryPoll = now;
 
             TrayClockText.Text = DateTime.Now.ToString("HH:mm");
+            UpdateIdleClockText();
             if (_mode == NotchViewMode.Expanded) RefreshVolumeIcon();
             if (_agentStore.ExpireStale(DateTimeOffset.UtcNow))
             {
@@ -289,7 +295,9 @@ public partial class NotchWindow : Window
                 StopRenderLoop();
                 return;
             case NotchViewMode.IdleCompact:
-                _bodyW.Target = 176; _bodyH.Target = 32;
+                _bodyW.Target = _config.ShowIdleClockAndBattery ? 220 : 176;
+                _bodyH.Target = 32;
+                UpdateIdleClockText();
                 break;
             case NotchViewMode.PeekNotification:
                 _bodyW.Target = 284; _bodyH.Target = 36;
@@ -420,7 +428,39 @@ public partial class NotchWindow : Window
         MediaArtistText.Text = string.IsNullOrWhiteSpace(snap.SourceApp) ? snap.Artist : $"{snap.Artist} · {snap.SourceApp}";
         MediaArtImage.Source = snap.AlbumArt;
         MediaPlayPauseBtn.Content = snap.IsPlaying ? "Pause" : "Play";
-        IdleMusicEq.Visibility = snap.IsPlaying && !_timer.IsRunning ? Visibility.Visible : Visibility.Collapsed;
+        IdleMusicEq.Visibility = snap.IsPlaying ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void UpdateIdleClockText()
+    {
+        if (_timer.IsRunning)
+        {
+            IdleClockText.Text = _timer.FormatCompact();
+            IdleClockText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#34D399"));
+            IdleClockText.Visibility = Visibility.Visible;
+        }
+        else if (_config.ShowIdleClockAndBattery)
+        {
+            IdleClockText.Text = DateTime.Now.ToString("HH:mm");
+            IdleClockText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#94A3B8"));
+            IdleClockText.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            IdleClockText.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void ApplyIdleStatusPreference()
+    {
+        IdleLayer.Width = _config.ShowIdleClockAndBattery ? 220 : 176;
+        IdleBatteryBorder.Visibility = _config.ShowIdleClockAndBattery ? Visibility.Visible : Visibility.Collapsed;
+        UpdateIdleClockText();
+        if (_mode == NotchViewMode.IdleCompact)
+        {
+            _bodyW.Target = _config.ShowIdleClockAndBattery ? 220 : 176;
+            EnsureRenderLoop();
+        }
     }
 
     private void RefreshTimerUi()
@@ -428,8 +468,7 @@ public partial class NotchWindow : Window
         var formatted = _timer.FormatCompact();
         TimerBigText.Text = formatted;
         TimerToggleBtn.Content = _timer.IsRunning ? "Pause" : "Start";
-        IdleTimerText.Text = formatted;
-        IdleTimerText.Visibility = _timer.IsRunning ? Visibility.Visible : Visibility.Collapsed;
+        UpdateIdleClockText();
     }
 
     private void RefreshTelemetryUi(SystemMetricsSnapshot m)
@@ -442,7 +481,15 @@ public partial class NotchWindow : Window
         SysBatText.Text = $"{m.BatteryPercent}%";
         SysBatSubText.Text = m.IsPluggedIn ? "Plugged in" : "On battery";
         SysBatBar.Value = m.BatteryPercent;
-        TrayBatteryFill.Width = Math.Max(2, 10.0 * (m.BatteryPercent / 100.0));
+
+        double fillW = Math.Max(2, 10.0 * (m.BatteryPercent / 100.0));
+        string batColor = m.BatteryPercent <= 20 ? "#FB7185" : (m.BatteryPercent <= 40 ? "#F59E0B" : "#34D399");
+        var batBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(batColor));
+        TrayBatteryFill.Width = fillW;
+        TrayBatteryFill.Background = batBrush;
+        IdleBatteryFill.Width = fillW;
+        IdleBatteryFill.Background = batBrush;
+
         SysNetDownText.Text = m.NetDownKbPerSec >= 1024 ? $"{m.NetDownKbPerSec / 1024.0:0.1} MB/s" : $"{m.NetDownKbPerSec:0} KB/s";
         SysNetUpText.Text = m.NetUpKbPerSec >= 1024 ? $"Up {m.NetUpKbPerSec / 1024.0:0.1} MB/s" : $"Up {m.NetUpKbPerSec:0} KB/s";
 
@@ -608,6 +655,7 @@ public partial class NotchWindow : Window
             AppConfigStore.Save(null, _config);
             Win32Interop.SetRunAtStartup(_config.RunAtStartup);
             _eyeSm.EnableCursorFollow = _config.EnableCursorFollow;
+            ApplyIdleStatusPreference();
 
             var mons = Win32Interop.GetMonitors();
             PositionOnMonitor(mons[Math.Clamp(_config.MonitorIndex, 0, mons.Count - 1)]);
