@@ -696,12 +696,16 @@ public partial class NotchWindow : Window
     {
         if (e.Key == Key.Down && CmdResultsList.Items.Count > 0)
         {
-            CmdResultsList.SelectedIndex = Math.Min(CmdResultsList.Items.Count - 1, CmdResultsList.SelectedIndex + 1);
+            CmdResultsList.SelectedIndex = (CmdResultsList.SelectedIndex + 1) % CmdResultsList.Items.Count;
+            CmdResultsList.ScrollIntoView(CmdResultsList.SelectedItem);
             e.Handled = true;
         }
         else if (e.Key == Key.Up && CmdResultsList.Items.Count > 0)
         {
-            CmdResultsList.SelectedIndex = Math.Max(0, CmdResultsList.SelectedIndex - 1);
+            CmdResultsList.SelectedIndex = CmdResultsList.SelectedIndex <= 0
+                ? CmdResultsList.Items.Count - 1
+                : CmdResultsList.SelectedIndex - 1;
+            CmdResultsList.ScrollIntoView(CmdResultsList.SelectedItem);
             e.Handled = true;
         }
         else if (e.Key == Key.Enter && CmdResultsList.SelectedItem is ParsedCommand cmd)
