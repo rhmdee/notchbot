@@ -19,7 +19,9 @@ public static class Win32Interop
     public const uint VK_SPACE = 0x20;
     public const int HOTKEY_COMMAND_PALETTE = 9001;
 
+    private const int GWL_STYLE = -16;
     private const int GWL_EXSTYLE = -20;
+    private const long WS_CAPTION = 0x00C00000;
     private const int WS_EX_TOOLWINDOW = 0x00000080;
     private const int SW_RESTORE = 9;
     private const int NIM_ADD = 0x00000000;
@@ -150,9 +152,10 @@ public static class Win32Interop
 
     public static bool IsFullscreenAppActive(IntPtr selfHwnd, MonitorBounds monitor)
     {
-        if (SHQueryUserNotificationState(out int state) == 0 && (state == 2 || state == 3))
+        // Only trust strict D3D fullscreen (3) or Presentation mode (4); QUNS_BUSY (2) can trigger on normal maximized windows with auto-hide taskbar.
+        if (SHQueryUserNotificationState(out int state) == 0 && (state == 3 || state == 4))
         {
-            return true; // QUNS_BUSY or QUNS_RUNNING_D3D_FULL_SCREEN
+            return true;
         }
 
         var fg = GetForegroundWindow();
@@ -164,11 +167,17 @@ public static class Win32Interop
         if (cls is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd")
             return false;
 
+        // Normal maximized desktop windows (even with auto-hide taskbar) retain WS_CAPTION.
+        // True fullscreen (F11 browser, YouTube/Netflix fullscreen, borderless games) strips WS_CAPTION.
+        var style = GetWindowLongPtr(fg, GWL_STYLE).ToInt64();
+        if ((style & WS_CAPTION) == WS_CAPTION)
+            return false;
+
         if (!GetWindowRect(fg, out var r)) return false;
-        return r.Left <= monitor.Left + 2
-            && r.Top <= monitor.Top + 2
-            && r.Right >= monitor.Left + monitor.Width - 2
-            && r.Bottom >= monitor.Top + monitor.Height - 2;
+        return r.Left <= monitor.Left
+            && r.Top <= monitor.Top
+            && r.Right >= monitor.Left + monitor.Width
+            && r.Bottom >= monitor.Top + monitor.Height;
     }
 
     public static bool TryFocusWindow(TargetWindowHint? hint)
