@@ -34,9 +34,9 @@
             </Path>
 
             <!-- IDLE COMPACT LAYER (3-Zone Symmetric: Left Clock/Timer | Center Eyes | Right Eq + Battery) -->
-            <Grid x:Name="IdleLayer" Width="220" Height="32" HorizontalAlignment="Center" VerticalAlignment="Top" Visibility="Visible">
+            <Grid x:Name="IdleLayer" Width="230" Height="32" HorizontalAlignment="Center" VerticalAlignment="Top" Visibility="Visible">
                 <!-- Left: Ambient Clock (or green Timer countdown when active) -->
-                <TextBlock x:Name="IdleClockText" Text="00:00" Foreground="#94A3B8" FontSize="10.5" FontWeight="Medium"
+                <TextBlock x:Name="IdleClockText" Text="00:00" Foreground="#CBD5E1" FontSize="12" FontWeight="SemiBold"
                            HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0"/>
 
                 <!-- Dead Center: Robot Eyes -->

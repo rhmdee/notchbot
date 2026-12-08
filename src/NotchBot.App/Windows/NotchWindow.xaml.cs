@@ -32,7 +32,7 @@ public partial class NotchWindow : Window
     private readonly CliPromptRunner _promptRunner;
     private IReadOnlyList<AppShortcut> _startMenuApps = Array.Empty<AppShortcut>();
 
-    private readonly SpringValue _bodyW = new(220, stiffness: 300, damping: 26);
+    private readonly SpringValue _bodyW = new(230, stiffness: 300, damping: 26);
     private readonly SpringValue _bodyH = new(32, stiffness: 300, damping: 26);
 
     private NotchViewMode _mode = NotchViewMode.IdleCompact;
@@ -117,7 +117,7 @@ public partial class NotchWindow : Window
         ApplyIdleStatusPreference();
         RefreshTelemetryUi(_telemetry.Sample());
         UpdateIdleClockText();
-        var idleW = _config.ShowIdleClockAndBattery ? 220 : 176;
+        var idleW = _config.ShowIdleClockAndBattery ? 230 : 176;
         _bodyW.Snap(idleW);
         UpdateSilhouettePath(idleW, 32, 11, 15);
 
@@ -297,7 +297,7 @@ public partial class NotchWindow : Window
                 return;
             case NotchViewMode.IdleCompact:
                 NotchShadow.Opacity = 0.0;
-                _bodyW.Target = _config.ShowIdleClockAndBattery ? 220 : 176;
+                _bodyW.Target = _config.ShowIdleClockAndBattery ? 230 : 176;
                 _bodyH.Target = 32;
                 UpdateIdleClockText();
                 break;
@@ -448,7 +448,7 @@ public partial class NotchWindow : Window
         else if (_config.ShowIdleClockAndBattery)
         {
             IdleClockText.Text = DateTime.Now.ToString("HH:mm");
-            IdleClockText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#94A3B8"));
+            IdleClockText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#CBD5E1"));
             IdleClockText.Visibility = Visibility.Visible;
         }
         else
@@ -459,12 +459,12 @@ public partial class NotchWindow : Window
 
     private void ApplyIdleStatusPreference()
     {
-        IdleLayer.Width = _config.ShowIdleClockAndBattery ? 220 : 176;
+        IdleLayer.Width = _config.ShowIdleClockAndBattery ? 230 : 176;
         IdleBatteryBorder.Visibility = _config.ShowIdleClockAndBattery ? Visibility.Visible : Visibility.Collapsed;
         UpdateIdleClockText();
         if (_mode == NotchViewMode.IdleCompact)
         {
-            _bodyW.Target = _config.ShowIdleClockAndBattery ? 220 : 176;
+            _bodyW.Target = _config.ShowIdleClockAndBattery ? 230 : 176;
             EnsureRenderLoop();
         }
     }
