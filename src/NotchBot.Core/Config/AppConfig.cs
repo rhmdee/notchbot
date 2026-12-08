@@ -9,6 +9,8 @@ public sealed class AppConfig
     public bool RunAtStartup { get; set; } = false;
     public bool EnableCursorFollow { get; set; } = true;
     public bool EnableHighLoadDizzy { get; set; } = true;
+    public int HighLoadCpuThreshold { get; set; } = 90;
+    public int HighLoadRamThreshold { get; set; } = 96;
     public bool ShowIdleClockAndBattery { get; set; } = true;
     public string CliPromptCommand { get; set; } = "claude -p \"{prompt}\"";
     public string AccentColorHex { get; set; } = "#F8FAFC";

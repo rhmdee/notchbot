@@ -12,27 +12,77 @@ public sealed record SystemMetricsSnapshot(
 
 public sealed class HighLoadDetector
 {
-    private readonly double _thresholdPercent;
+    private double _cpuThresholdPercent;
+    private double _ramThresholdPercent;
     private readonly double _sustainSeconds;
-    private double _elapsedHighSeconds;
+    private readonly double _burstSeconds;
+    private readonly double _cooldownSeconds;
 
-    public HighLoadDetector(double thresholdPercent = 85.0, double sustainSeconds = 10.0)
+    private double _elapsedHighSeconds;
+    private double _burstRemaining;
+    private double _cooldownRemaining;
+
+    public HighLoadDetector(
+        double cpuThresholdPercent = 90.0,
+        double ramThresholdPercent = 96.0,
+        double sustainSeconds = 10.0,
+        double burstSeconds = 4.0,
+        double cooldownSeconds = 300.0)
     {
-        _thresholdPercent = thresholdPercent;
+        _cpuThresholdPercent = cpuThresholdPercent;
+        _ramThresholdPercent = ramThresholdPercent;
         _sustainSeconds = sustainSeconds;
+        _burstSeconds = burstSeconds;
+        _cooldownSeconds = cooldownSeconds;
+    }
+
+    public void Configure(double cpuThresholdPercent, double ramThresholdPercent)
+    {
+        _cpuThresholdPercent = Math.Clamp(cpuThresholdPercent, 50.0, 100.0);
+        _ramThresholdPercent = Math.Clamp(ramThresholdPercent, 50.0, 100.0);
+        _elapsedHighSeconds = 0.0;
+        _burstRemaining = 0.0;
+        _cooldownRemaining = 0.0;
     }
 
     public bool Update(double cpuPercent, double ramPercent, double dtSeconds)
     {
-        if (cpuPercent > _thresholdPercent || ramPercent > _thresholdPercent)
+        var dt = Math.Max(0.0, dtSeconds);
+
+        if (_burstRemaining > 0.0)
         {
-            _elapsedHighSeconds += Math.Max(0, dtSeconds);
+            _burstRemaining -= dt;
+            if (_burstRemaining <= 0.0)
+            {
+                _burstRemaining = 0.0;
+                _cooldownRemaining = _cooldownSeconds;
+                return false;
+            }
+            return true;
+        }
+
+        if (_cooldownRemaining > 0.0)
+        {
+            _cooldownRemaining = Math.Max(0.0, _cooldownRemaining - dt);
+            _elapsedHighSeconds = 0.0;
+            return false;
+        }
+
+        if (cpuPercent > _cpuThresholdPercent || ramPercent > _ramThresholdPercent)
+        {
+            _elapsedHighSeconds += dt;
+            if (_elapsedHighSeconds > _sustainSeconds)
+            {
+                _elapsedHighSeconds = 0.0;
+                _burstRemaining = _burstSeconds;
+                return true;
+            }
         }
         else
         {
             _elapsedHighSeconds = 0.0;
         }
 
-        return _elapsedHighSeconds > _sustainSeconds;
+        return false;
     }
 }

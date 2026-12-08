@@ -18,6 +18,8 @@ public partial class SettingsWindow : Window
             RunAtStartup = current.RunAtStartup,
             EnableCursorFollow = current.EnableCursorFollow,
             EnableHighLoadDizzy = current.EnableHighLoadDizzy,
+            HighLoadCpuThreshold = current.HighLoadCpuThreshold,
+            HighLoadRamThreshold = current.HighLoadRamThreshold,
             ShowIdleClockAndBattery = current.ShowIdleClockAndBattery,
             CliPromptCommand = current.CliPromptCommand,
             AccentColorHex = current.AccentColorHex
@@ -32,8 +34,10 @@ public partial class SettingsWindow : Window
         CliBox.Text = current.CliPromptCommand;
         StartupCheck.IsChecked = current.RunAtStartup;
         CursorFollowCheck.IsChecked = current.EnableCursorFollow;
-        HighLoadCheck.IsChecked = current.EnableHighLoadDizzy;
         IdleStatusCheck.IsChecked = current.ShowIdleClockAndBattery;
+        HighLoadCheck.IsChecked = current.EnableHighLoadDizzy;
+        CpuThresholdBox.Text = current.HighLoadCpuThreshold.ToString();
+        RamThresholdBox.Text = current.HighLoadRamThreshold.ToString();
     }
 
     private void OnCancelClick(object sender, RoutedEventArgs e)
@@ -48,12 +52,20 @@ public partial class SettingsWindow : Window
         {
             UpdatedConfig.Port = port;
         }
+        if (int.TryParse(CpuThresholdBox.Text.Trim(), out int cpuThr))
+        {
+            UpdatedConfig.HighLoadCpuThreshold = Math.Clamp(cpuThr, 50, 100);
+        }
+        if (int.TryParse(RamThresholdBox.Text.Trim(), out int ramThr))
+        {
+            UpdatedConfig.HighLoadRamThreshold = Math.Clamp(ramThr, 50, 100);
+        }
         UpdatedConfig.MonitorIndex = Math.Max(0, MonitorCombo.SelectedIndex);
         UpdatedConfig.CliPromptCommand = CliBox.Text.Trim();
         UpdatedConfig.RunAtStartup = StartupCheck.IsChecked == true;
         UpdatedConfig.EnableCursorFollow = CursorFollowCheck.IsChecked == true;
-        UpdatedConfig.EnableHighLoadDizzy = HighLoadCheck.IsChecked == true;
         UpdatedConfig.ShowIdleClockAndBattery = IdleStatusCheck.IsChecked == true;
+        UpdatedConfig.EnableHighLoadDizzy = HighLoadCheck.IsChecked == true;
 
         DialogResult = true;
         Close();

@@ -61,6 +61,7 @@ public partial class NotchWindow : Window
         _config = AppConfigStore.Load();
         _eyeSm.EnableCursorFollow = _config.EnableCursorFollow;
         _eyeSm.IdleAccentHex = _config.AccentColorHex;
+        _highLoadDetector.Configure(_config.HighLoadCpuThreshold, _config.HighLoadRamThreshold);
         _promptRunner = new CliPromptRunner(_bridge, _agentStore, () => _config);
         _promptRunner.StateChanged += () => Dispatcher.BeginInvoke(RefreshAgentUi);
 
@@ -655,6 +656,8 @@ public partial class NotchWindow : Window
             AppConfigStore.Save(null, _config);
             Win32Interop.SetRunAtStartup(_config.RunAtStartup);
             _eyeSm.EnableCursorFollow = _config.EnableCursorFollow;
+            _highLoadDetector.Configure(_config.HighLoadCpuThreshold, _config.HighLoadRamThreshold);
+            if (!_config.EnableHighLoadDizzy) _eyeSm.SetHighSystemLoad(false);
             ApplyIdleStatusPreference();
 
             var mons = Win32Interop.GetMonitors();
