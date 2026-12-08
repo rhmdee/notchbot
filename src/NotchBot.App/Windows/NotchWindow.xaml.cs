@@ -296,22 +296,27 @@ public partial class NotchWindow : Window
                 StopRenderLoop();
                 return;
             case NotchViewMode.IdleCompact:
+                NotchShadow.Opacity = 0.0;
                 _bodyW.Target = _config.ShowIdleClockAndBattery ? 220 : 176;
                 _bodyH.Target = 32;
                 UpdateIdleClockText();
                 break;
             case NotchViewMode.PeekNotification:
+                NotchShadow.Opacity = 0.0;
                 _bodyW.Target = 284; _bodyH.Target = 36;
                 break;
             case NotchViewMode.DragDropTarget:
+                NotchShadow.Opacity = 0.35;
                 _bodyW.Target = 600; _bodyH.Target = 124;
                 break;
             case NotchViewMode.Expanded:
+                NotchShadow.Opacity = 0.45;
                 _bodyW.Target = 600; _bodyH.Target = 236;
                 TrayClockText.Text = DateTime.Now.ToString("HH:mm");
                 RefreshVolumeIcon();
                 break;
             case NotchViewMode.CommandPalette:
+                NotchShadow.Opacity = 0.45;
                 _bodyW.Target = 600; _bodyH.Target = 248;
                 Activate();
                 CmdInputBox.Focus();

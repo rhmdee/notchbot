@@ -19,7 +19,7 @@
 
     <Grid x:Name="RootGrid" HorizontalAlignment="Center" VerticalAlignment="Top" Background="Transparent">
         <!-- Concave-ear OLED Notch Silhouette (drawn dynamically via PathGeometry) -->
-        <Grid x:Name="NotchHost" HorizontalAlignment="Center" VerticalAlignment="Top"
+        <Grid x:Name="NotchHost" HorizontalAlignment="Center" VerticalAlignment="Top" ClipToBounds="False"
               MouseEnter="OnNotchMouseEnter"
               MouseLeave="OnNotchMouseLeave"
               MouseLeftButtonDown="OnNotchMouseDown">
@@ -29,7 +29,7 @@
                   StrokeThickness="1"
                   IsHitTestVisible="True">
                 <Path.Effect>
-                    <DropShadowEffect Color="#000000" BlurRadius="26" ShadowDepth="8" Opacity="0.55"/>
+                    <DropShadowEffect x:Name="NotchShadow" Color="#000000" BlurRadius="18" ShadowDepth="6" Opacity="0"/>
                 </Path.Effect>
             </Path>
 
